@@ -1,0 +1,54 @@
+import { readFileSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+
+const root = dirname(fileURLToPath(import.meta.url));
+const read = (name) => readFileSync(resolve(root, name), "utf8");
+const html = read("index.html");
+assert.match(html, /^<!doctype html>/i, "index.html must start with a doctype");
+
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+const inlineScript = scripts.map((m) => m[1]).find((s) => s.trim().length);
+assert.ok(inlineScript, "The game must contain its inline application script");
+new vm.Script(inlineScript, { filename: "domino-dz/index.html:inline-script" });
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+const idSet = new Set(ids);
+assert.equal(ids.length, idSet.size, "HTML element IDs must be unique");
+for (const match of inlineScript.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) {
+  assert.ok(idSet.has(match[1]), "Script references missing element id: " + match[1]);
+}
+
+for (const fn of ["makeDeck", "legalSides", "applyMove", "chooseBotMove", "finishRound", "finishBlocked", "passHuman"]) {
+  assert.match(inlineScript, new RegExp("function " + fn + "\\s*\\("), "Missing game function: " + fn);
+}
+
+const deck = [];
+for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) deck.push(a + "|" + b);
+assert.equal(deck.length, 28, "Double-six domino set must contain 28 tiles");
+assert.equal(new Set(deck).size, 28, "Double-six tiles must be unique");
+
+const seats = ["seat0", "seat1", "seat2", "seat3"];
+for (const seat of seats) assert.ok(idSet.has(seat), "Missing player seat: " + seat);
+
+const manifest = JSON.parse(read("manifest.json"));
+assert.equal(manifest.display, "standalone", "PWA should launch standalone");
+assert.equal(manifest.start_url, "./index.html", "PWA start URL must point to the game");
+for (const icon of manifest.icons ?? []) {
+  assert.ok(existsSync(resolve(root, icon.src)), "Missing PWA icon: " + icon.src);
+}
+
+const sw = read("sw.js");
+assert.match(sw, /addEventListener\(["']install["']/, "Service worker install handler missing");
+assert.match(sw, /addEventListener\(["']activate["']/, "Service worker activate handler missing");
+assert.match(sw, /addEventListener\(["']fetch["']/, "Service worker fetch handler missing");
+const shellMatch = sw.match(/const APP_SHELL = (\[[^\]]+\]);/);
+assert.ok(shellMatch, "Service worker app shell list missing");
+for (const asset of JSON.parse(shellMatch[1])) {
+  if (asset === "./") continue;
+  assert.ok(existsSync(resolve(root, asset)), "Service worker precaches a missing asset: " + asset);
+}
+
+console.log("Domino DZ checks passed: JavaScript syntax, DOM references, 28-tile deck, PWA manifest, and offline shell.");

@@ -60,7 +60,46 @@ function makeDeck(){const d=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)d.push(
 function shuffle(d){for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function sortHand(h){h.sort((a,b)=>{const da=a[0]===a[1]?1:0,db=b[0]===b[1]?1:0;return db-da||pipTotal(b)-pipTotal(a)||b[1]-a[1]})}
 function setLog(s){$("logline").textContent=s}function setStatus(s){$("status").textContent=s}
-function beep(freq,duration){if(settings.sound!=="on")return;try{audio=audio||(new (window.AudioContext||window.webkitAudioContext)());if(audio.state==="suspended")audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function getAudioContext(){
+ if(settings.sound!=="on")return null;
+ try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return null;audio=audio||(new AudioCtor());if(audio.state==="suspended")audio.resume().catch(()=>{});return audio}catch(e){return null}
+}
+let shuffleNoiseBuffer=null;
+function noiseBufferFor(ctx){
+ if(shuffleNoiseBuffer&&shuffleNoiseBuffer.sampleRate===ctx.sampleRate)return shuffleNoiseBuffer;
+ const length=Math.floor(ctx.sampleRate*1.5),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+ shuffleNoiseBuffer=buffer;return buffer;
+}
+function playNoiseBurst(ctx,when,duration,frequency,volume){
+ const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+ source.buffer=noiseBufferFor(ctx);filter.type="bandpass";filter.frequency.setValueAtTime(frequency,when);filter.Q.setValueAtTime(.72,when);
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.012);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+ source.start(when,Math.random()*.5,duration);source.stop(when+duration+.015);
+}
+function playWoodTap(ctx,when,pitch,volume){
+ const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="triangle";
+ osc.frequency.setValueAtTime(pitch,when);osc.frequency.exponentialRampToValueAtTime(Math.max(75,pitch*.58),when+.065);
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.004);gain.gain.exponentialRampToValueAtTime(.0001,when+.085);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(when);osc.stop(when+.09);
+}
+function playDominoSound(tile){
+ const ctx=getAudioContext();if(!ctx)return;const when=ctx.currentTime+.012,double=!!tile&&tile[0]===tile[1];
+ playNoiseBurst(ctx,when,.052,double?820:1120,double?.19:.145);
+ playWoodTap(ctx,when,double?155:205,double?.12:.09);
+ if(double){playNoiseBurst(ctx,when+.055,.045,1450,.095);playWoodTap(ctx,when+.052,178,.065)}
+}
+function playShuffleSound(){
+ const ctx=getAudioContext();if(!ctx)return;const start=ctx.currentTime+.025;
+ for(let i=0;i<7;i++){
+  const when=start+i*.105,frequency=760+(i%3)*310+Math.random()*180;
+  playNoiseBurst(ctx,when,.19,frequency,.075+(i%2)*.012);
+  if(i%2===0)playWoodTap(ctx,when+.035,145+Math.random()*65,.035);
+ }
+ for(let i=0;i<4;i++)playNoiseBurst(ctx,start+.72+i*.045,.035,1550+Math.random()*450,.055);
+}
+function beep(freq,duration){const ctx=getAudioContext();if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.045,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
 function pipsMarkup(n){const pos={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};return Array.from({length:9},(_,i)=>pos[n].includes(i)?'<i class="pip"></i>':'<i></i>').join("")}
 function tileMarkup(t,extra){return '<div class="domino '+(t[0]===t[1]?"double vertical ":"")+(extra||"")+'"><span class="face">'+pipsMarkup(t[0])+'</span><i class="divider"></i><span class="face">'+pipsMarkup(t[1])+'</span></div>'}
 function setActiveSeats(){for(let p=0;p<4;p++){const seat=$("seat"+p);seat.classList.toggle("active",started&&!roundOver&&p===turn);const meta=seat.querySelector(".seat-copy small");if(meta&&started)meta.textContent=hands[p].length+" أحجار • "+(teamOf(p)===0?"فريقك":"الخصم")}}
@@ -78,7 +117,7 @@ function render(){
 function startParty(){scores=[0,0];newRound()}
 function newRound(){
  clearTimeout(botTimer);roundId++;hands=[[],[],[],[]];chain=[];ends=[null,null];passes=0;openingTile=null;roundOver=false;started=true;suggested=-1;pendingMoveIndex=null;$("sideChoice").style.display="none";
- const deck=shuffle(makeDeck());for(let i=0;i<28;i++)hands[i%4].push(deck[i]);hands.forEach(sortHand);
+ playShuffleSound();const deck=shuffle(makeDeck());for(let i=0;i<28;i++)hands[i%4].push(deck[i]);hands.forEach(sortHand);
  let bestDouble=-1,starter=0,opening=null;
  hands.forEach((h,p)=>h.forEach(t=>{if(t[0]===t[1]&&t[0]>bestDouble){bestDouble=t[0];starter=p;opening=t.slice()}}));
  let openingLabel="أعلى دبل ("+bestDouble+"|"+bestDouble+")";
@@ -90,7 +129,7 @@ function applyMove(p,index,side){
  if(roundOver||p!==turn||!hands[p][index])return false;const original=hands[p][index].slice();if(!legalSides(original).includes(side))return false;let placed;
  if(!chain.length){if(!sameTile(original,openingTile))return false;placed=original.slice();chain.push(placed);ends=[placed[0],placed[1]]}
  else{placed=orientTile(original,side);if(side==="left"){chain.unshift(placed);ends[0]=placed[0]}else{chain.push(placed);ends[1]=placed[1]}}lastPlacedIndex=side==="left"&&chain.length>1?0:chain.length-1;
- hands[p].splice(index,1);passes=0;suggested=-1;pendingMoveIndex=null;$("sideChoice").style.display="none";beep(390,.08);setLog(names[p]+" لعب "+original[0]+"|"+original[1]+(side==="left"?" على اليسار.":" على اليمين."));
+ hands[p].splice(index,1);passes=0;suggested=-1;pendingMoveIndex=null;$("sideChoice").style.display="none";playDominoSound(original);setLog(names[p]+" لعب "+original[0]+"|"+original[1]+(side==="left"?" على اليسار.":" على اليمين."));
  if(hands[p].length===0){render();finishRound(teamOf(p),"out",p);return true}
  turn=(p+1)%4;render();if(turn===0)setStatus(getMoves(0).length?"دورك! اختار الحجر المناسب.":"ما عندكش حركة صالحة — مرّر الدور.");else{setStatus(names[turn]+" راه يفكّر...");scheduleBot()}return true;
 }

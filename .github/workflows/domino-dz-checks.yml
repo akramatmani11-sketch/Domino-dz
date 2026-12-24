@@ -1,0 +1,29 @@
+name: Validate Domino DZ
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "domino-dz/**"
+      - ".github/workflows/domino-dz-checks.yml"
+  pull_request:
+    paths:
+      - "domino-dz/**"
+      - ".github/workflows/domino-dz-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate game and PWA
+        run: node domino-dz/check.mjs

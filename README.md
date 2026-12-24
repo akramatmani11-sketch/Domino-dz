@@ -25,14 +25,14 @@
 ## النشر على GitHub Pages
 
 يحتاج المستودع إلى تفعيل Pages مرة واحدة من إعداداته:
-1. افتح **Settings → Pages**.
-2. في **Build and deployment** اختر **GitHub Actions** كمصدر.
-3. بعد ذلك شغّل Workflow **Deploy Domino DZ to GitHub Pages** من تبويب **Actions**.
+1. افتح **Settings → Pages** في مستودع Domino-dz.
+2. في **Build and deployment** اختر **GitHub Actions** كمصدر، ثم احفظ.
+3. بعد هذه الخطوة، النشر يتم تلقائيًا عند كل تحديث على فرع `main`. ويمكنك تشغيل Workflow **Deploy Domino DZ to GitHub Pages** يدويًا من تبويب **Actions** عند الحاجة.
 
 رابط الموقع بعد نجاح النشر:
 `https://akramatmani11-sketch.github.io/Domino-dz/`
 
-إذا لم يتم تفعيل Pages في إعدادات المستودع، فلن يستطيع Workflow إنشاء موقع Pages تلقائيًا بصلاحياته الحالية.
+ملاحظة: اختيار GitHub Actions كمصدر في Settings → Pages مطلوب مرة واحدة من مالك المستودع. بعد حفظه، يتولى Workflow عملية النشر تلقائيًا.
 
 ## APK لنظام Android
 

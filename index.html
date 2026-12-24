@@ -236,9 +236,13 @@ window.DominoDZ={
   renderOnline(view){
     if(!view||!view.game)return;
     onlineMode=true;clearTimeout(botTimer);roundId++;started=true;
-    const g=view.game;names.splice(0,4,...view.players.map((p,i)=>p?.name||(i===0?"أنت":"في انتظار لاعب")));
+    const g=view.game,wasOnline=onlineMode,previousChain=chain.map(tile=>tile.slice()),nextChain=g.chain.map(tile=>tile.slice());
+    names.splice(0,4,...view.players.map((p,i)=>p?.name||(i===0?"أنت":"في انتظار لاعب")));
+    onlinePresence=view.players.map(p=>!!p?.connected);
     hands=[g.hand.slice(),...g.handCounts.slice(1).map(count=>Array.from({length:count},()=>[0,0]))];
-    chain=g.chain.map(tile=>tile.slice());ends=g.ends.slice();scores=g.scores.slice();turn=g.turn;passes=g.passes;openingTile=g.openingTile.slice();roundOver=!!g.roundOver;
+    chain=nextChain;lastPlacedIndex=-1;
+    if(wasOnline&&nextChain.length>previousChain.length)lastPlacedIndex=JSON.stringify(previousChain)===JSON.stringify(nextChain.slice(1))?0:nextChain.length-1;
+    ends=g.ends.slice();scores=g.scores.slice();turn=g.turn;passes=g.passes;openingTile=g.openingTile.slice();roundOver=!!g.roundOver;
     suggested=-1;pendingMoveIndex=null;lastPlacedIndex=-1;$("sideChoice").style.display="none";
     ["😎","🧠","🤝","🎯"].forEach((emoji,i)=>{$("seat"+i).querySelector(".avatar").textContent=emoji});
     $("newRoundBtn").style.display="none";$("hintBtn").style.display="none";$("newPartyBtn").style.display="none";

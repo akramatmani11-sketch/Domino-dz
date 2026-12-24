@@ -36,7 +36,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Assemble APK
-        run: gradle -p domino-dz/android assembleDebug --no-daemon
+        run: gradle -p android assembleDebug --no-daemon
       - name: Upload Domino DZ APK
         uses: actions/upload-artifact@v4
         with:

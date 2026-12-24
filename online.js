@@ -249,7 +249,8 @@ $("copyRoomBtn").addEventListener("click", async () => {
 });
 $("shareRoomBtn").addEventListener("click", async () => {
   if (!session) return;
-  const url = new URL(location.href);
+  const pageUrl = /^https?:$/.test(location.protocol) ? location.href : "https://akramatmani11-sketch.github.io/Domino-dz/";
+  const url = new URL(pageUrl);
   url.searchParams.set("room", session.roomId);
   const message = "تعال العب دومينو DZ معايا! كود الغرفة: " + session.roomId + "\n" + url.toString();
   try {

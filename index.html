@@ -19,7 +19,7 @@ main{max-width:1100px;margin:auto;padding:15px 17px 24px}.scorebar{display:grid;
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand"><div class="brand-mark"></div><div><div class="brand-name">DOMINO <b>DZ</b></div><div class="brand-sub">الدومينو الجزائرية • زوج ضد زوج</div></div></div><div class="top-actions"><button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button><button class="icon-btn" id="statsBtn" aria-label="إحصائياتي">🏆</button><button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark"></div><div><div class="brand-name">DOMINO <b>DZ</b></div><div class="brand-sub">الدومينو الجزائرية • زوج ضد زوج</div></div></div><div class="top-actions"><button class="icon-btn" id="installBtn" aria-label="تثبيت اللعبة" title="تثبيت اللعبة" style="display:none">⬇️</button><button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button><button class="icon-btn" id="statsBtn" aria-label="إحصائياتي">🏆</button><button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button></div></header>
 <main>
 <section class="scorebar"><div class="team-card"><div class="team-label">🟢 فريقك • أنت + شريكك</div><div class="team-score" id="score0">0</div></div><div class="target"><strong>PARTIE</strong><small>الهدف 100 نقطة</small></div><div class="team-card enemy"><div class="team-label">الفريق المنافس 🔴</div><div class="team-score" id="score1">0</div></div></section>
 <section class="board" aria-label="طاولة الدومينو">
@@ -38,7 +38,7 @@ main{max-width:1100px;margin:auto;padding:15px 17px 24px}.scorebar{display:grid;
 "use strict";
 const $=id=>document.getElementById(id),STORAGE="domino-dz-v2",names=["أنت","منافس 1","شريكك","منافس 2"];
 let hands=[[],[],[],[]],chain=[],ends=[null,null],scores=[0,0],turn=0,passes=0,started=false,roundOver=false,openingTile=null,botTimer=null,roundId=0,suggested=-1,pendingMoveIndex=null,lastPlacedIndex=-1;
-let settings={difficulty:"normal",sound:"on",hints:"on"},stats={played:0,won:0,points:0,winStreak:0,bestStreak:0},audio=null;
+let settings={difficulty:"normal",sound:"on",hints:"on"},stats={played:0,won:0,points:0,winStreak:0,bestStreak:0},audio=null,deferredInstallPrompt=null;
 function readStore(){
  try{
   const x=JSON.parse(localStorage.getItem(STORAGE)||"{}");
@@ -162,6 +162,7 @@ function saveSettings(){settings.difficulty=$("difficulty").value;settings.sound
 function openStats(){$("statPlayed").textContent=stats.played;$("statWon").textContent=stats.won;$("statRate").textContent=(stats.played?Math.round(stats.won/stats.played*100):0)+"%";$("statExtra").textContent="أفضل سلسلة انتصارات: "+stats.bestStreak+" • مجموع نقاط الفوز: "+stats.points;$("statsModal").style.display="flex"}
 function confetti(){for(let i=0;i<28;i++){const el=document.createElement("i");el.style.cssText="position:fixed;z-index:30;top:-12px;left:"+(Math.random()*100)+"%;width:7px;height:12px;background:#e4c477;pointer-events:none;animation:drop 2.5s "+(Math.random()*.7)+"s linear forwards";document.body.appendChild(el);setTimeout(()=>el.remove(),3300)}}
 function resetStats(){if(!confirm("هل تريد تصفير إحصائيات اللعب المحفوظة؟"))return;stats={played:0,won:0,points:0,winStreak:0,bestStreak:0};saveStore();openStats()}
+$("installBtn").onclick=async()=>{if(!deferredInstallPrompt)return;const pending=deferredInstallPrompt;deferredInstallPrompt=null;pending.prompt();try{const choice=await pending.userChoice;setLog(choice.outcome==="accepted"?"تم تثبيت Domino DZ على جهازك.":"تقدر تثبّت اللعبة في أي وقت من المتصفح.")}catch(e){}$("installBtn").style.display="none"};window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;$("installBtn").style.display="inline-grid"});window.addEventListener("appinstalled",()=>{$("installBtn").style.display="none";deferredInstallPrompt=null;setLog("تم تثبيت Domino DZ بنجاح! 🇩🇿")});
 $("startBtn").onclick=()=>{$("welcome").style.display="none";startParty()};$("welcomeSettings").onclick=openSettings;$("settingsBtn").onclick=openSettings;$("closeSettings").onclick=closeSettings;$("saveSettings").onclick=saveSettings;
 $("statsBtn").onclick=openStats;$("closeStats").onclick=()=>$("statsModal").style.display="none";$("resetStats").onclick=resetStats;
 $("soundBtn").onclick=()=>{settings.sound=settings.sound==="on"?"off":"on";$("soundBtn").textContent=settings.sound==="on"?"🔊":"🔇";saveStore();if(settings.sound==="on")beep(520,.08)};

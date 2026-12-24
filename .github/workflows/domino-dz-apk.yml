@@ -30,7 +30,7 @@ jobs:
       - name: Bundle the current web game
         run: |
           mkdir -p android/app/src/main/assets/domino
-          cp index.html manifest.json icon.svg sw.js android/app/src/main/assets/domino/
+          cp index.html manifest.json icon.svg sw.js online.js supabase-config.js android/app/src/main/assets/domino/
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

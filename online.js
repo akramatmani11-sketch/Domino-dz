@@ -16,6 +16,7 @@ let heartbeatTimer = null;
 let busy = false;
 let lastResultKey = "";
 let lastView = null;
+let keepLobbyOpen = false;
 
 function setStatus(message, isError = false) {
   const el = $("onlineRoomStatus");
@@ -67,6 +68,7 @@ function openModal() {
   $("joinRoomBtn").disabled = false;
   if (!session) session = readSession();
   if (session) {
+    keepLobbyOpen = true;
     $("onlineCode").value = session.roomId;
     setStatus("نحاول استرجاع اتصال الغرفة السابقة...");
     syncRoom();
@@ -106,6 +108,8 @@ function renderSeats(view) {
   }).join("");
   $("startOnlineBtn").style.display = view.isHost && view.full && !view.game ? "block" : "none";
   $("shareRoomBtn").style.display = "block";
+  $("leaveRoomBtn").style.display = "block";
+  $("leaveRoomBtn").textContent = view.game ? "إخفاء النافذة" : "مغادرة الغرفة";
   if (view.game) {
     $("onlineRoomStatus").textContent = "المباراة بدأت. أغلق هذه النافذة للعب على الطاولة.";
   } else if (view.full) {
@@ -146,6 +150,7 @@ function showResult(view) {
 }
 function consumeView(view) {
   if (!view) return;
+  const wasInGame = !!lastView?.game;
   lastView = view;
   renderSeats(view);
   if (view.game) {
@@ -162,7 +167,7 @@ function consumeView(view) {
     });
     window.DominoDZ.renderOnline(view);
     showResult(view);
-    $("onlineModal").style.display = "none";
+    if (!wasInGame && !keepLobbyOpen) $("onlineModal").style.display = "none";
   } else {
     $("resultModal").style.display = "none";
   }
@@ -212,7 +217,7 @@ async function sendAction(action, extra = {}) {
 }
 $("onlineBtn").addEventListener("click", openModal);
 $("welcomeOnlineBtn").addEventListener("click", openModal);
-$("closeOnlineBtn").addEventListener("click", () => { $("onlineModal").style.display = "none"; });
+$("closeOnlineBtn").addEventListener("click", () => { keepLobbyOpen = false; $("onlineModal").style.display = "none"; });
 $("onlineCode").addEventListener("input", (event) => { event.target.value = cleanCode(event.target.value); });
 $("createRoomBtn").addEventListener("click", () => withBusy(async () => {
   const data = await invoke("create", { name: getName() });
@@ -257,6 +262,12 @@ $("shareRoomBtn").addEventListener("click", async () => {
 });
 $("leaveRoomBtn")?.addEventListener("click", async () => {
   if (!session) return;
+  if (lastView?.game) {
+    keepLobbyOpen = false;
+    $("onlineModal").style.display = "none";
+    setStatus("أخفيت نافذة الغرفة فقط. المباراة مستمرة ويمكنك فتحها من زر 🌐.");
+    return;
+  }
   await withBusy(async () => {
     try { await invoke("leave"); } catch (_) {}
     stopTimers();
@@ -264,14 +275,14 @@ $("leaveRoomBtn")?.addEventListener("click", async () => {
     lastView = null;
     lastResultKey = "";
     try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-    window.DominoDZ.exitOnline();
+    if (window.DominoDZ.isOnline()) window.DominoDZ.exitOnline();
     $("onlineRoomPanel").style.display = "none";
     $("onlineCode").value = "";
     $("leaveRoomBtn").style.display = "none";
+    keepLobbyOpen = false;
     setStatus("خرجت من الغرفة. تقدر تنشئ غرفة جديدة أو تلعب ضد الذكاء الاصطناعي.");
   });
 });
-const originalConsumeView = consumeView;
 const observer = new MutationObserver(() => {
   const active = !!session;
   $("leaveRoomBtn").style.display = active ? "block" : "none";

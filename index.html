@@ -43,7 +43,7 @@ main{max-width:1100px;margin:auto;padding:15px 17px 24px}.scorebar{display:grid;
     <div class="online-seats-title">اللاعبون <span id="onlineSeatCount">1 / 4</span></div>
     <div id="onlineSeats" class="online-seats"></div>
     <button class="btn" id="startOnlineBtn" style="display:none">ابدأ المباراة ⚡</button>
-    <button class="btn secondary" id="shareRoomBtn">إرسال الدعوة</button>
+    <button class="btn secondary" id="shareRoomBtn">إرسال الدعوة</button><button class="btn secondary" id="leaveRoomBtn" style="display:none">مغادرة الغرفة</button>
   </div>
   <div id="onlineRoomStatus" class="online-status" role="status" aria-live="polite">جهّز اسمك ثم أنشئ غرفة أو أدخل كود صديقك.</div>
   <div class="online-footer"><span>🔒 أحجار كل لاعب سرّية</span><span>⏱️ الغرفة صالحة 12 ساعة</span></div>
@@ -243,6 +243,7 @@ window.DominoDZ={
     ["😎","🧠","🤝","🎯"].forEach((emoji,i)=>{$("seat"+i).querySelector(".avatar").textContent=emoji});
     $("newRoundBtn").style.display="none";$("hintBtn").style.display="none";$("newPartyBtn").style.display="none";
     render();
+    $("newRoundBtn").style.display="none";$("hintBtn").style.display="none";$("newPartyBtn").style.display="none";
     $("status").textContent=roundOver?"انتهت الجولة.":turn===0?"دورك! اختار الحجر المناسب.":"في انتظار حركة اللاعب الآخر...";
     $("logline").textContent="🌐 متصل بغرفة "+view.roomId+" • اللعب المباشر مع أربعة لاعبين";
   },
@@ -258,4 +259,5 @@ readStore();$("soundBtn").textContent=settings.sound==="on"?"🔊":"🔇";render
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
 </script>
-<script src="./firebase-config.js"></script><script type="module" src="./online.js"></script>\n</body></html>
+<script src="./supabase-config.js"></script><script type="module" src="./online.js"></script>
+</body></html>

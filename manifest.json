@@ -1,0 +1,22 @@
+{
+  "name": "Domino DZ - الدومينو الجزائرية",
+  "short_name": "Domino DZ",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#061710",
+  "theme_color": "#071d16",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "دومينو جزائرية زوج ضد زوج — أربعة لاعبين وهدف 100 نقطة",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

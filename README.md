@@ -24,16 +24,13 @@
    `supabase/migrations/202612240001_domino_rooms.sql`
    ثم نفّذ الاستعلام. الجدول محمي بـ RLS ولا يملك المستخدمون المجهولون صلاحية قراءته مباشرة.
 3. من **Project Settings → API** انسخ **Project URL** و **anon/public key**.
-4. افتح `supabase-config.js` في هذا المستودع، واستبدل `YOUR_PROJECT_ID` و `YOUR_SUPABASE_ANON_KEY` بالقيم التي نسختها. المفتاح العام anon مخصص للواجهة؛ لا تضع Service Role Key هنا.
-5. على حاسوب فيه Supabase CLI، من مجلد المشروع نفّذ:
+4. افتح `supabase-config.js` في GitHub، واستبدل `YOUR_PROJECT_ID` و `YOUR_SUPABASE_ANON_KEY` بالقيم التي نسختها. المفتاح anon/public مخصص للواجهة؛ لا تضع Service Role Key هنا.
+5. في GitHub افتح **Settings → Secrets and variables → Actions** وأضف سرّين (Repository secrets):
+   - `SUPABASE_ACCESS_TOKEN`: أنشئه من صفحة Access Tokens في حساب Supabase.
+   - `SUPABASE_PROJECT_ID`: معرّف المشروع الظاهر في إعدادات مشروع Supabase.
+6. افتح **Actions → Deploy Domino DZ online backend → Run workflow**. سينشر GitHub وظيفة الأونلاين تلقائيًا باستخدام السرّين. لا يحتاج هاتفك إلى تثبيت Supabase CLI.
 
-   ```bash
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase functions deploy domino
-   ```
-
-   يحصل Edge Function على `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` من بيئة Supabase، ويبقي مفتاح الخدمة في الخادم.
+يحصل Edge Function على `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` من بيئة Supabase، ويبقي مفتاح الخدمة في الخادم.
 6. انشر تغييرات المشروع على GitHub Pages عبر GitHub Actions. بعد اكتمال النشر افتح الموقع من HTTPS، ثم أنشئ غرفة وشارك كودها مع ثلاثة أصدقاء.
 
 **مهم:** لا يمكن تفعيل الخدمة السحابية من داخل المستودع وحده؛ إنشاء مشروع Supabase ونسخ مفاتيحه ونشر الوظيفة يتطلب دخولك إلى حسابك. لا تشارك معي أو مع أي شخص مفتاح Service Role.

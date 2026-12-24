@@ -8,7 +8,7 @@ on:
       - ".github/workflows/domino-dz-checks.yml"
   pull_request:
     paths:
-      - "domino-dz/**"
+      - "**"
       - ".github/workflows/domino-dz-checks.yml"
   workflow_dispatch:
 

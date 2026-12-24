@@ -26,4 +26,4 @@ jobs:
         with:
           node-version: 22
       - name: Validate game and PWA
-        run: node domino-dz/check.mjs
+        run: node check.mjs

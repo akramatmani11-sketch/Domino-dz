@@ -27,6 +27,10 @@ assert.ok(!inlineScript.includes("chunk.reverse()"), "Serpentine rows must not r
 assert.ok(inlineScript.includes("function setActiveSeats(){") && inlineScript.includes("hands[p].length+\" أحجار • \""), "Each seat must show its remaining tile count");
 assert.ok(idSet.has("turnPill") && idSet.has("chainFrame"), "Missing board status or responsive chain frame");
 assert.ok(idSet.has("installBtn") && inlineScript.includes("beforeinstallprompt"), "PWA install prompt must be wired on supported browsers");
+assert.ok(inlineScript.includes("function playShuffleSound()") && inlineScript.includes("playShuffleSound();const deck=shuffle(makeDeck())"), "A shuffle sound must play at the start of each round");
+assert.ok(inlineScript.includes("function playDominoSound(tile)") && inlineScript.includes("playDominoSound(original)"), "A tile clack must play after every legal placement");
+assert.ok(inlineScript.includes("if(double){playNoiseBurst") && inlineScript.includes("playWoodTap(ctx,when+.052"), "Double tiles must have a distinct double clack");
+assert.ok(inlineScript.includes('if(settings.sound!=="on")return null'), "The sound toggle must mute all generated effects");
 
 for (const fn of ["makeDeck", "legalSides", "applyMove", "chooseBotMove", "finishRound", "finishBlocked", "passHuman"]) {
   assert.match(inlineScript, new RegExp("function " + fn + "\\s*\\("), "Missing game function: " + fn);

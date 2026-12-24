@@ -101,6 +101,11 @@ async function mutateRoom(roomId, tokenHash, mutator) {
     const seat = getSeat(room.state, tokenHash);
     if (seat < 0) throw new Error("رمز اللاعب غير صالح لهذه الغرفة.");
     const state = clone(room.state);
+    const currentHostSeat = getSeat(state, state.hostTokenHash);
+    if (currentHostSeat >= 0 && currentHostSeat !== seat &&
+        Number(state.seats[currentHostSeat]?.lastSeenAt || 0) < Date.now() - 30000) {
+      state.hostTokenHash = tokenHash;
+    }
     const result = await mutator(state, seat);
     const { data, error } = await supabase
       .from("domino_rooms")

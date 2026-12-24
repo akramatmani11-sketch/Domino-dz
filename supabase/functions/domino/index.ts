@@ -84,6 +84,7 @@ function makeView(room: RoomRecord, state: RoomState, playerSeat: number, tokenH
     isHost: state.hostTokenHash === tokenHash,
     players: rotated,
     full: state.seats.every(Boolean),
+    ready: state.seats.every((seat) => !!seat && Number(seat.lastSeenAt || 0) > Date.now() - 30000),
     game,
     expiresAt: room.expires_at,
   };
@@ -127,6 +128,7 @@ async function createRoom(name: unknown): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt < 8; attempt++) {
     const id = makeCode();
     const now = Date.now();
+    await supabase.from("domino_rooms").delete().lt("expires_at", new Date(now).toISOString());
     const state = {
       hostTokenHash: tokenHash,
       seats: [{ name: cleanName(name), tokenHash, lastSeenAt: now }, null, null, null],
@@ -195,7 +197,7 @@ async function handleAction(body: Record<string, unknown>): Promise<Record<strin
     if (action === "start") {
       requireHost(state, tokenHash);
       if (state.game) return;
-      if (!state.seats.every(Boolean)) throw new Error("لا تبدأ المباراة حتى يدخل اللاعبون الأربعة.");
+      if (!state.seats.every((player) => !!player && Number(player.lastSeenAt || 0) > Date.now() - 30000)) throw new Error("لا تبدأ المباراة حتى يكون اللاعبون الأربعة متصلين.");
       state.game = createGame();
       return;
     }
@@ -241,6 +243,6 @@ Deno.serve(async (request) => {
     const result = await handleAction(body);
     return json({ ok: true, ...result });
   } catch (error) {
-    return json({ ok: false, error: error instanceof Error ? error.message : "حدث خطأ غير معروف." }, 400);
+    return json({ ok: false, error: error instanceof Error ? error.message : "حدث خطأ غير معروف." });
   }
 });

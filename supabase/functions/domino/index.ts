@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { clone, createGame, nextRound, playTile, passTurn } from "../../../online-engine.mjs";
+import { clone, createGame, nextRound, playTile, passTurn } from "../_shared/online-engine.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

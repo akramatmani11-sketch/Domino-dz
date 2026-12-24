@@ -1,0 +1,4 @@
+project_id = "domino-dz"
+
+[functions.domino]
+verify_jwt = true

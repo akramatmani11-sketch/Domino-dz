@@ -6,7 +6,11 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const json = (body, status = 200) =>
+type RoomSeat = { name: string; tokenHash: string; lastSeenAt: number };
+type RoomState = { hostTokenHash: string; seats: Array<RoomSeat | null>; game: any };
+type RoomRecord = { id: string; state: RoomState; version: number; expires_at: string };
+
+const json = (body: unknown, status: number = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL") ?? "",
@@ -25,19 +29,19 @@ function makeCode() {
   crypto.getRandomValues(data);
   return [...data].map((v) => CODE_CHARS[v % CODE_CHARS.length]).join("");
 }
-async function hashToken(token) {
+async function hashToken(token: string): Promise<string> {
   const data = new TextEncoder().encode(token);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
-function cleanName(value) {
+function cleanName(value: unknown): string {
   const name = String(value ?? "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 18);
   return name || "لاعب";
 }
-function getSeat(state, tokenHash) {
+function getSeat(state: RoomState, tokenHash: string): number {
   return state.seats.findIndex((seat) => seat?.tokenHash === tokenHash);
 }
-function makeView(room, state, playerSeat, tokenHash) {
+function makeView(room: RoomRecord, state: RoomState, playerSeat: number, tokenHash: string): Record<string, unknown> {
   const rotated = [0, 1, 2, 3].map((offset) => {
     const actual = (playerSeat + offset) % 4;
     const seat = state.seats[actual];
@@ -84,7 +88,7 @@ function makeView(room, state, playerSeat, tokenHash) {
     expiresAt: room.expires_at,
   };
 }
-async function readRoom(roomId) {
+async function readRoom(roomId: string): Promise<RoomRecord> {
   const { data, error } = await supabase
     .from("domino_rooms").select("id,state,version,expires_at")
     .eq("id", roomId).maybeSingle();
@@ -100,7 +104,7 @@ async function mutateRoom(roomId, tokenHash, mutator) {
     const room = await readRoom(roomId);
     const seat = getSeat(room.state, tokenHash);
     if (seat < 0) throw new Error("رمز اللاعب غير صالح لهذه الغرفة.");
-    const state = clone(room.state);
+    const state = clone(room.state) as RoomState;
     const currentHostSeat = getSeat(state, state.hostTokenHash);
     if (currentHostSeat >= 0 && currentHostSeat !== seat &&
         Number(state.seats[currentHostSeat]?.lastSeenAt || 0) < Date.now() - 30000) {
@@ -117,7 +121,7 @@ async function mutateRoom(roomId, tokenHash, mutator) {
   }
   throw new Error("الغرفة تستقبل حركات كثيرة الآن. أعد المحاولة.");
 }
-async function createRoom(name) {
+async function createRoom(name: unknown): Promise<Record<string, unknown>> {
   const token = randomHex();
   const tokenHash = await hashToken(token);
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -136,13 +140,13 @@ async function createRoom(name) {
   }
   throw new Error("لم نتمكن من إنشاء كود غرفة فريد. أعد المحاولة.");
 }
-async function joinRoom(roomId, name) {
+async function joinRoom(roomId: string, name: unknown): Promise<Record<string, unknown>> {
   const token = randomHex();
   const tokenHash = await hashToken(token);
   const changed = await (async () => {
     for (let attempt = 0; attempt < 6; attempt++) {
       const room = await readRoom(roomId);
-      const state = clone(room.state);
+      const state = clone(room.state) as RoomState;
       if (state.game) throw new Error("بدأت المباراة بالفعل. اطلب من صاحب الغرفة إنشاء غرفة جديدة.");
       const seat = state.seats.findIndex((value) => value === null);
       if (seat < 0) throw new Error("الغرفة ممتلئة. عدد اللاعبين أربعة فقط.");
@@ -159,10 +163,10 @@ async function joinRoom(roomId, name) {
   })();
   return { token, view: makeView(changed.room, changed.state, changed.seat, tokenHash) };
 }
-function requireHost(state, tokenHash) {
+function requireHost(state: RoomState, tokenHash: string): void {
   if (state.hostTokenHash !== tokenHash) throw new Error("هذا الإجراء متاح لصاحب الغرفة فقط.");
 }
-async function handleAction(body) {
+async function handleAction(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const action = String(body.action || "");
   const roomId = String(body.roomId || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   if (action === "create") return createRoom(body.name);
@@ -195,7 +199,7 @@ async function handleAction(body) {
     }
     if (action === "play") {
       if (!state.game) throw new Error("لم تبدأ المباراة بعد.");
-      state.game = playTile(state.game, seat, Number(body.index), body.side);
+      state.game = playTile(state.game, seat, Number(body.index), String(body.side || ""));
       return;
     }
     if (action === "pass") {
@@ -231,7 +235,7 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return json({ error: "استخدم POST فقط." }, 405);
   try {
-    const body = await request.json();
+    const body = await request.json() as Record<string, unknown>;
     const result = await handleAction(body);
     return json({ ok: true, ...result });
   } catch (error) {

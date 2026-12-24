@@ -22,7 +22,7 @@ main{max-width:1100px;margin:auto;padding:15px 17px 24px}.scorebar{display:grid;
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand"><div class="brand-mark"></div><div><div class="brand-name">DOMINO <b>DZ</b></div><div class="brand-sub">الدومينو الجزائرية • زوج ضد زوج</div></div></div><div class="top-actions"><button class="icon-btn" id="installBtn" aria-label="تثبيت اللعبة" title="تثبيت اللعبة" style="display:none">⬇️</button><button class="icon-btn" id="onlineBtn" aria-label="اللعب أونلاين" title="اللعب أونلاين">🌐</button><button class="icon-btn" id="onlineBtn" aria-label="اللعب أونلاين" title="اللعب أونلاين">🌐</button><button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button><button class="icon-btn" id="statsBtn" aria-label="إحصائياتي">🏆</button><button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark"></div><div><div class="brand-name">DOMINO <b>DZ</b></div><div class="brand-sub">الدومينو الجزائرية • زوج ضد زوج</div></div></div><div class="top-actions"><button class="icon-btn" id="installBtn" aria-label="تثبيت اللعبة" title="تثبيت اللعبة" style="display:none">⬇️</button><button class="icon-btn" id="onlineBtn" aria-label="اللعب أونلاين" title="اللعب أونلاين">🌐</button><button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button><button class="icon-btn" id="statsBtn" aria-label="إحصائياتي">🏆</button><button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button></div></header>
 <main>
 <section class="scorebar"><div class="team-card"><div class="team-label">🟢 فريقك • أنت + شريكك</div><div class="team-score" id="score0">0</div></div><div class="target"><strong>PARTIE</strong><small>الهدف 100 نقطة</small></div><div class="team-card enemy"><div class="team-label">الفريق المنافس 🔴</div><div class="team-score" id="score1">0</div></div></section>
 <section class="board" aria-label="طاولة الدومينو">
@@ -58,7 +58,7 @@ main{max-width:1100px;margin:auto;padding:15px 17px 24px}.scorebar{display:grid;
 "use strict";
 const $=id=>document.getElementById(id),STORAGE="domino-dz-v2",names=["أنت","منافس 1","شريكك","منافس 2"];
 let hands=[[],[],[],[]],chain=[],ends=[null,null],scores=[0,0],turn=0,passes=0,started=false,roundOver=false,openingTile=null,botTimer=null,roundId=0,suggested=-1,pendingMoveIndex=null,lastPlacedIndex=-1;
-let onlineMode=false,onlineHandler=null;
+let onlineMode=false,onlineHandler=null,onlinePresence=[true,true,true,true];
 let settings={difficulty:"normal",sound:"on",hints:"on"},stats={played:0,won:0,points:0,winStreak:0,bestStreak:0},audio=null,deferredInstallPrompt=null;
 function readStore(){
  try{
@@ -123,7 +123,7 @@ function playShuffleSound(){
 function beep(freq,duration){const ctx=getAudioContext();if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.045,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
 function pipsMarkup(n){const pos={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};return Array.from({length:9},(_,i)=>pos[n].includes(i)?'<i class="pip"></i>':'<i></i>').join("")}
 function tileMarkup(t,extra){return '<div class="domino '+(t[0]===t[1]?"double vertical ":"")+(extra||"")+'"><span class="face">'+pipsMarkup(t[0])+'</span><i class="divider"></i><span class="face">'+pipsMarkup(t[1])+'</span></div>'}
-function setActiveSeats(){for(let p=0;p<4;p++){const seat=$("seat"+p);seat.classList.toggle("active",started&&!roundOver&&p===turn);const meta=seat.querySelector(".seat-copy small"),copy=seat.querySelector(".seat-copy");if(copy&&copy.firstChild)copy.firstChild.textContent=names[p];if(meta&&started)meta.textContent=hands[p].length+" أحجار • "+(teamOf(p)===0?"فريقك":"الخصم")}}
+function setActiveSeats(){for(let p=0;p<4;p++){const seat=$("seat"+p);seat.classList.toggle("active",started&&!roundOver&&p===turn);const meta=seat.querySelector(".seat-copy small"),copy=seat.querySelector(".seat-copy");if(copy&&copy.firstChild)copy.firstChild.textContent=names[p];if(meta&&started)meta.textContent=hands[p].length+" أحجار • "+(onlineMode?(onlinePresence[p]?"متصل":"غير متصل")+" • ":"")+(teamOf(p)===0?"فريقك":"الخصم")}}
 function legalSides(t){if(!chain.length)return openingTile&&sameTile(t,openingTile)?["right"]:[];const out=[];if(t[0]===ends[0]||t[1]===ends[0])out.push("left");if(t[0]===ends[1]||t[1]===ends[1])out.push("right");return out}
 function getMoves(p){const out=[];hands[p].forEach((t,i)=>legalSides(t).forEach(side=>out.push({index:i,tile:t,side:side})));return out}
 function orientTile(t,side){if(side==="right"){if(t[0]===ends[1])return [t[0],t[1]];return [t[1],t[0]]}if(t[1]===ends[0])return [t[0],t[1]];return [t[1],t[0]]}
@@ -248,7 +248,7 @@ window.DominoDZ={
     $("logline").textContent="🌐 متصل بغرفة "+view.roomId+" • اللعب المباشر مع أربعة لاعبين";
   },
   exitOnline(){
-    onlineMode=false;onlineHandler=null;clearTimeout(botTimer);roundId++;
+    onlineMode=false;onlineHandler=null;onlinePresence=[true,true,true,true];clearTimeout(botTimer);roundId++;
     $("onlineModal").style.display="none";$("resultModal").style.display="none";
     $("newRoundBtn").style.display="";$("hintBtn").style.display="";$("newPartyBtn").style.display="";
     startParty();

@@ -54,6 +54,14 @@ for (const icon of manifest.icons ?? []) {
 assert.ok(existsSync(resolve(root, "android/app/src/main/AndroidManifest.xml")), "Android manifest missing");
 assert.ok(existsSync(resolve(root, "android/app/src/main/java/dz/domino/dz/MainActivity.java")), "Android entry activity missing");
 assert.ok(existsSync(resolve(root, "android/app/src/main/res/drawable/ic_launcher.xml")), "Android launcher icon missing");
+assert.ok(existsSync(resolve(root, "online.js")), "Online client module missing");
+assert.ok(existsSync(resolve(root, "supabase-config.js")), "Supabase public configuration file missing");
+assert.ok(existsSync(resolve(root, "supabase/functions/domino/index.ts")), "Online server function missing");
+assert.ok(existsSync(resolve(root, "supabase/functions/_shared/online-engine.mjs")), "Shared online rules engine missing");
+assert.ok(existsSync(resolve(root, "supabase/migrations/202612240001_domino_rooms.sql")), "Online database migration missing");
+assert.ok(html.includes('id="welcomeOnlineBtn"') && html.includes('id="onlineBtn"'), "Online entry points must be present");
+assert.ok(html.includes('src="./supabase-config.js"') && html.includes('src="./online.js"'), "Online scripts must be loaded");
+assert.ok(inlineScript.includes("window.DominoDZ") && inlineScript.includes("onlineHandler?.onPlay"), "Online controls must be bridged to the existing game UI");
 
 const sw = read("sw.js");
 assert.match(sw, /addEventListener\(["']install["']/, "Service worker install handler missing");

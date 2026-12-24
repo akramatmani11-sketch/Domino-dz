@@ -1,5 +1,5 @@
-const CACHE_NAME = "domino-dz-v9";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "domino-dz-v10-online";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./online.js", "./supabase-config.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();

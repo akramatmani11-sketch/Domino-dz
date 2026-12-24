@@ -1,0 +1,6 @@
+project_id = "domino-dz"
+
+[functions.domino]
+# The endpoint uses random per-seat room tokens rather than Supabase user accounts.
+# Do not rely on a JWT in the browser; the service-role key stays in the Edge Function.
+verify_jwt = false

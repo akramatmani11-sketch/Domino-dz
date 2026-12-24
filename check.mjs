@@ -21,6 +21,12 @@ for (const match of inlineScript.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) {
   assert.ok(idSet.has(match[1]), "Script references missing element id: " + match[1]);
 }
 
+assert.match(inlineScript, /botTimer=setTimeout\\(\\(\\)=>[\\s\\S]{0,260}\\},2000\\)/, "Every AI turn must wait exactly two seconds");
+assert.match(inlineScript, /chain-row/, "The played chain must use responsive rows");
+assert.doesNotMatch(inlineScript, /chunk\\.reverse\\(\\)/, "Serpentine rows must not reverse tiles twice");
+assert.match(inlineScript, /function setActiveSeats\\(\\)[\\s\\S]{0,320}hands\\[p\\]\\.length/, "Each seat must show its remaining tile count");
+assert.ok(idSet.has("turnPill") && idSet.has("chainFrame"), "Missing board status or responsive chain frame");
+
 for (const fn of ["makeDeck", "legalSides", "applyMove", "chooseBotMove", "finishRound", "finishBlocked", "passHuman"]) {
   assert.match(inlineScript, new RegExp("function " + fn + "\\s*\\("), "Missing game function: " + fn);
 }

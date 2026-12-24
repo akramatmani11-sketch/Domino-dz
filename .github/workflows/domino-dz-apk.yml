@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "domino-dz/**"
+      - "**"
       - ".github/workflows/domino-dz-apk.yml"
   workflow_dispatch:
 

@@ -1,6 +1,6 @@
 # Domino DZ 🇩🇿
 
-لعبة دومينو جزائرية بواجهة عربية RTL، داخل مجلد مستقل حتى لا تغيّر ملفات أكرم لودو الأصلية.
+لعبة دومينو جزائرية بواجهة عربية RTL، داخل مستودع GitHub مستقل تمامًا عن مشروع أكرم لودو.
 
 ## الموجود في النسخة
 
@@ -30,7 +30,7 @@
 3. بعد ذلك شغّل Workflow **Deploy Domino DZ to GitHub Pages** من تبويب **Actions**.
 
 رابط الموقع بعد نجاح النشر:
-`https://akramatmani11-sketch.github.io/asatir-ludo/`
+`https://akramatmani11-sketch.github.io/Domino-dz/`
 
 إذا لم يتم تفعيل Pages في إعدادات المستودع، فلن يستطيع Workflow إنشاء موقع Pages تلقائيًا بصلاحياته الحالية.
 

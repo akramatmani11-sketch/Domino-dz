@@ -13,10 +13,10 @@
   "description": "دومينو جزائرية زوج ضد زوج — أربعة لاعبين وهدف 100 نقطة",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "domino-dz-icon(1).png",
+      "sizes": "1536x1536",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

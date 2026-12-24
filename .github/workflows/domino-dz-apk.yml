@@ -1,0 +1,45 @@
+name: Build Domino DZ APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "domino-dz/**"
+      - ".github/workflows/domino-dz-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Bundle the current web game
+        run: |
+          mkdir -p domino-dz/android/app/src/main/assets/domino
+          cp domino-dz/index.html domino-dz/manifest.json domino-dz/icon.svg domino-dz/sw.js domino-dz/android/app/src/main/assets/domino/
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Assemble APK
+        run: gradle -p domino-dz/android assembleDebug --no-daemon
+      - name: Upload Domino DZ APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Domino-DZ-APK
+          path: domino-dz/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

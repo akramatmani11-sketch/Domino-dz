@@ -26,6 +26,7 @@ assert.ok(inlineScript.includes("chain-row"), "The played chain must use respons
 assert.ok(!inlineScript.includes("chunk.reverse()"), "Serpentine rows must not reverse tiles twice");
 assert.ok(inlineScript.includes("function setActiveSeats(){") && inlineScript.includes("hands[p].length+\" أحجار • \""), "Each seat must show its remaining tile count");
 assert.ok(idSet.has("turnPill") && idSet.has("chainFrame"), "Missing board status or responsive chain frame");
+assert.ok(idSet.has("installBtn") && inlineScript.includes("beforeinstallprompt"), "PWA install prompt must be wired on supported browsers");
 
 for (const fn of ["makeDeck", "legalSides", "applyMove", "chooseBotMove", "finishRound", "finishBlocked", "passHuman"]) {
   assert.match(inlineScript, new RegExp("function " + fn + "\\s*\\("), "Missing game function: " + fn);
@@ -45,6 +46,10 @@ assert.equal(manifest.start_url, "./index.html", "PWA start URL must point to th
 for (const icon of manifest.icons ?? []) {
   assert.ok(existsSync(resolve(root, icon.src)), "Missing PWA icon: " + icon.src);
 }
+
+assert.ok(existsSync(resolve(root, "android/app/src/main/AndroidManifest.xml")), "Android manifest missing");
+assert.ok(existsSync(resolve(root, "android/app/src/main/java/dz/domino/dz/MainActivity.java")), "Android entry activity missing");
+assert.ok(existsSync(resolve(root, "android/app/src/main/res/drawable/ic_launcher.xml")), "Android launcher icon missing");
 
 const sw = read("sw.js");
 assert.match(sw, /addEventListener\(["']install["']/, "Service worker install handler missing");

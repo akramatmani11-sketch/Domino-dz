@@ -59,6 +59,8 @@ assert.ok(existsSync(resolve(root, "supabase-config.js")), "Supabase public conf
 assert.ok(existsSync(resolve(root, "supabase/functions/domino/index.ts")), "Online server function missing");
 assert.ok(existsSync(resolve(root, "supabase/functions/_shared/online-engine.mjs")), "Shared online rules engine missing");
 assert.ok(existsSync(resolve(root, "supabase/migrations/202612240001_domino_rooms.sql")), "Online database migration missing");
+const apkWorkflow = read(".github/workflows/domino-dz-apk.yml");
+assert.ok(apkWorkflow.includes("online.js") && apkWorkflow.includes("supabase-config.js"), "Android APK must package online client files");
 assert.ok(html.includes('id="welcomeOnlineBtn"') && html.includes('id="onlineBtn"'), "Online entry points must be present");
 assert.ok(html.includes('src="./supabase-config.js"') && html.includes('src="./online.js"'), "Online scripts must be loaded");
 assert.ok(inlineScript.includes("window.DominoDZ") && inlineScript.includes("onlineHandler?.onPlay"), "Online controls must be bridged to the existing game UI");

@@ -29,7 +29,7 @@ jobs:
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Bundle the current web game
         run: |
-          mkdir -p domino-dz/android/app/src/main/assets/domino
+          mkdir -p android/app/src/main/assets/domino
           cp domino-dz/index.html domino-dz/manifest.json domino-dz/icon.svg domino-dz/sw.js domino-dz/android/app/src/main/assets/domino/
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

@@ -97,9 +97,9 @@ async function readRoom(roomId: string): Promise<RoomRecord> {
     if (data) await supabase.from("domino_rooms").delete().eq("id", roomId);
     throw new Error("الغرفة غير موجودة أو انتهت صلاحيتها.");
   }
-  return data;
+  return data as unknown as RoomRecord;
 }
-async function mutateRoom(roomId, tokenHash, mutator) {
+async function mutateRoom(roomId: string, tokenHash: string, mutator: (state: RoomState, seat: number) => unknown | Promise<unknown>): Promise<{ room: RoomRecord; state: RoomState; seat: number; result: unknown }> {
   for (let attempt = 0; attempt < 6; attempt++) {
     const room = await readRoom(roomId);
     const seat = getSeat(room.state, tokenHash);
@@ -184,10 +184,12 @@ async function handleAction(body: Record<string, unknown>): Promise<Record<strin
     if (seat < 0) throw new Error("لم تعد عضوًا في هذه الغرفة.");
     return { view: makeView(room, room.state, seat, tokenHash) };
   }
-  const updated = await mutateRoom(roomId, tokenHash, async (state, seat) => {
+  const updated = await mutateRoom(roomId, tokenHash, async (state: RoomState, seat: number) => {
     const now = Date.now();
+    const actor = state.seats[seat];
+    if (!actor) throw new Error("مكان اللاعب غير موجود في الغرفة.");
     if (action === "heartbeat") {
-      state.seats[seat].lastSeenAt = now;
+      actor.lastSeenAt = now;
       return;
     }
     if (action === "start") {
@@ -221,7 +223,7 @@ async function handleAction(body: Record<string, unknown>): Promise<Record<strin
           state.hostTokenHash = next?.tokenHash ?? "";
         }
       } else {
-        state.seats[seat].lastSeenAt = 0;
+        actor.lastSeenAt = 0;
       }
       return;
     }

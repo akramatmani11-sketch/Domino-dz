@@ -141,7 +141,7 @@ async function joinRoom(roomId, name) {
       if (state.game) throw new Error("بدأت المباراة بالفعل. اطلب من صاحب الغرفة إنشاء غرفة جديدة.");
       const seat = state.seats.findIndex((value) => value === null);
       if (seat < 0) throw new Error("الغرفة ممتلئة. عدد اللاعبين أربعة فقط.");
-      state.seats[seat] = { name: cleanName(name), tokenHash, lastSeenAt: Date.now() };
+      state.seats[seat] = { name: cleanName(name), tokenHash, lastSeenAt: Date.now() };\n      if (!state.hostTokenHash) state.hostTokenHash = tokenHash;
       const { data, error } = await supabase.from("domino_rooms")
         .update({ state, version: room.version + 1, updated_at: new Date().toISOString() })
         .eq("id", roomId).eq("version", room.version)

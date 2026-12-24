@@ -106,12 +106,14 @@ function renderSeats(view) {
     return '<div class="online-seat ' + (connected ? "connected" : "") + '">' +
       '<span class="seat-dot"></span><div><b>' + name + '</b><small>' + label + " · " + state + "</small></div></div>";
   }).join("");
-  $("startOnlineBtn").style.display = view.isHost && view.full && !view.game ? "block" : "none";
+  $("startOnlineBtn").style.display = view.isHost && view.full && view.ready && !view.game ? "block" : "none";
   $("shareRoomBtn").style.display = "block";
   $("leaveRoomBtn").style.display = "block";
   $("leaveRoomBtn").textContent = view.game ? "إخفاء النافذة" : "مغادرة الغرفة";
   if (view.game) {
     $("onlineRoomStatus").textContent = "المباراة بدأت. أغلق هذه النافذة للعب على الطاولة.";
+  } else if (view.full && !view.ready) {
+    $("onlineRoomStatus").textContent = "هناك لاعب غير متصل. انتظر حتى يتصل الأربعة قبل البداية.";
   } else if (view.full) {
     $("onlineRoomStatus").textContent = view.isHost ? "اكتمل اللاعبون الأربعة. أنت صاحب الغرفة، ابدأ المباراة." : "اكتمل اللاعبون الأربعة. في انتظار صاحب الغرفة ليبدأ.";
   } else {
